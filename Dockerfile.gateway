@@ -1,0 +1,28 @@
+# Network gateway container for packet filtering
+FROM python:3.10-slim
+
+# Install dependencies including build tools for NetfilterQueue
+RUN apt-get update && apt-get install -y \
+    iptables \
+    libnetfilter-queue-dev \
+    libnfnetlink-dev \
+    net-tools \
+    iproute2 \
+    build-essential \
+    python3-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Python packages
+RUN pip install --upgrade pip && pip install NetfilterQueue
+
+# Copy the packet filter
+COPY packet_filter.py /app/
+COPY claude_network_rules.py /app/
+
+WORKDIR /app
+
+# Gateway startup script
+COPY gateway_start.sh /app/
+RUN chmod +x /app/gateway_start.sh
+
+ENTRYPOINT ["/app/gateway_start.sh"]

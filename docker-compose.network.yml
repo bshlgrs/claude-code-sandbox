@@ -1,0 +1,48 @@
+version: '3.8'
+
+# Sandboxed Claude Code with network filtering
+#
+# Architecture:
+#   sandbox-net (172.30.0.0/16)
+#       │
+#       ├── gateway (172.30.0.2) ──> packet_filter.py ──> Internet
+#       │
+#       └── sandbox (172.30.0.3) ──> routes through gateway
+#
+
+networks:
+  sandbox-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.0.0/16
+          gateway: 172.30.0.1
+
+services:
+  # Network gateway with packet filtering
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.gateway
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    networks:
+      sandbox-net:
+        ipv4_address: 172.30.0.2
+    sysctls:
+      - net.ipv4.ip_forward=1
+
+  # Claude Code sandbox
+  sandbox:
+    build: .
+    depends_on:
+      - gateway
+    networks:
+      sandbox-net:
+        ipv4_address: 172.30.0.3
+    # Route all traffic through gateway
+    dns: 8.8.8.8
+    # Will be overridden by run script to add mounts
+    stdin_open: true
+    tty: true

@@ -1,0 +1,46 @@
+#!/bin/sh
+#
+# sandbox-allow-domain - Request access to an additional domain
+#
+# This command runs inside the sandbox container and requests
+# the gateway to allow access to a new domain.
+#
+# Usage:
+#   sandbox-allow-domain <domain> [reason]
+#
+# Examples:
+#   sandbox-allow-domain api.example.com "Need to fetch data"
+#   sandbox-allow-domain *.amazonaws.com "AWS S3 access"
+#
+
+set -e
+
+GATEWAY_HOST="${GATEWAY_HOST:-gateway}"
+GATEWAY_PORT="${GATEWAY_PORT:-9999}"
+
+if [ $# -lt 1 ]; then
+    echo "Usage: sandbox-allow-domain <domain> [reason]"
+    echo ""
+    echo "Request access to an additional domain from the sandbox."
+    echo "All requests are logged for security auditing."
+    echo ""
+    echo "Examples:"
+    echo "  sandbox-allow-domain api.example.com"
+    echo "  sandbox-allow-domain *.npmjs.org 'npm packages'"
+    exit 1
+fi
+
+DOMAIN="$1"
+REASON="${2:-No reason provided}"
+
+# Send request to gateway
+RESPONSE=$(echo "ALLOW_DOMAIN:$DOMAIN:$REASON" | nc -w 5 "$GATEWAY_HOST" "$GATEWAY_PORT" 2>/dev/null)
+
+if [ $? -eq 0 ] && [ "$RESPONSE" = "OK" ]; then
+    echo "[sandbox] Domain '$DOMAIN' has been allowed"
+    echo "[sandbox] Note: This action has been logged for security auditing"
+else
+    echo "[sandbox] Failed to request domain access"
+    echo "[sandbox] Response: $RESPONSE"
+    exit 1
+fi

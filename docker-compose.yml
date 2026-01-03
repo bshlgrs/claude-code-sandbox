@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  sandbox:
+    build: .
+    # Mount the FUSE-filtered host directories
+    volumes:
+      # System binaries (read-only through FUSE rules)
+      - ./docker_root/bin:/host_bin:ro
+      - ./docker_root/usr:/host_usr:ro
+      - ./docker_root/lib:/host_lib:ro
+      - ./docker_root/lib64:/host_lib64:ro
+      # Workspace (read-write through FUSE rules)
+      - ./workspace:/workspace:rw
+    environment:
+      - PATH=/host_bin:/host_usr/bin:/host_usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+      - LD_LIBRARY_PATH=/host_lib:/host_lib64:/host_usr/lib
+    working_dir: /workspace
+    stdin_open: true
+    tty: true
+
+  # Alternative: Mount entire FUSE root (requires privileged for some operations)
+  sandbox-full:
+    build: .
+    privileged: true
+    volumes:
+      - ./docker_root:/hostfs:ro,slave
+      - ./workspace:/workspace:rw
+    environment:
+      - HOSTFS=/hostfs
+    working_dir: /workspace
+    stdin_open: true
+    tty: true

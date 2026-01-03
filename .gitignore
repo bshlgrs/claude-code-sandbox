@@ -1,0 +1,27 @@
+# FUSE mount point
+docker_root/
+
+# Test directories
+testdata/
+mnt/
+workspace/
+
+# Logs
+.sandbox-logs/
+*.log
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.eggs/
+*.egg-info/
+
+# Temp files
+.fuse_pid
+.sandbox_rules_*.py
+*.tmp
+
+# IDE
+.vscode/
+.idea/

@@ -1,0 +1,7 @@
+docker_root
+workspace
+testdata
+mnt
+*.pyc
+__pycache__
+.fuse_pid
